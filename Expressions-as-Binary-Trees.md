@@ -6,9 +6,9 @@ graph TB
       direction TB
       Subtract --> Add
     subgraph sg.Add ["#nbsp;"]
-      Add --> Exponent & Variable1[x]
-      Exponent --> Multiply & Real1[2]
-      Multiply --> Real2[2] & Variable2[x]
+      Add --> Multiply & Variable1[x]
+      Multiply --> Real1[2] & Exponent
+      Exponent --> Variable2[x] & Real2[2]
     end
     subgraph sg.1 ["#nbsp;"]
       1
