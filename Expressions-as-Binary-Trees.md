@@ -1,10 +1,19 @@
 Consider the following quadratic equation: $$2x^2+x-1$$
 We can represent this equation as a binary tree:
 ```mermaid
-graph TB;
-  Subtract --> Add & 1;
-  1 ~~~ Add;
-  Add --> Exponent & Variable1[x];
-  Exponent --> Variable2[x] & 2;
+graph TB
+    subgraph sg.Subtract ["#nbsp;"]
+      direction TB
+      Subtract --> Add
+    subgraph sg.Add ["#nbsp;"]
+      Add --> Exponent & Variable1[x]
+      Exponent --> Multiply & Real1[2]
+      Multiply --> Real2[2] & Variable2[x]
+    end
+    subgraph sg.1 ["#nbsp;"]
+      1
+    end
+    end
+
 ```
 Note that we strictly follow PEMDAS as the same equation can be represented with multiple different trees. As such, we try to follow PEMDAS as strictly as possible to make the tree-matching patterns as simple as possible. Operations done first in PEMDAS are deeper in the tree. 
