@@ -153,4 +153,4 @@ auto Add<Expression>::Simplify() -> std::unique_ptr<Expression> {
   return std::make_unique<Add>(*this);
 }
 ```
-Now the only thing left to do is to add more cases than just first order polynomial terms - perhaps support for subtraction, division, maybe may be even somehow derivatives, and down the rabbit hole of computer algebra you go! Welcome to OASIS.
+Now the only thing left to do is to add more cases than just first order polynomial terms - perhaps support for subtraction, division, maybe even somehow derivatives, and down the rabbit hole of computer algebra you go! Welcome to OASIS.
