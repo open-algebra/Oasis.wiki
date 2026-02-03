@@ -153,4 +153,26 @@ auto Add<Expression>::Simplify() -> std::unique_ptr<Expression> {
   return std::make_unique<Add>(*this);
 }
 ```
-Now the only thing left to do is to add more cases than just first order polynomial terms - perhaps support for subtraction, division, maybe even somehow derivatives, and down the rabbit hole of computer algebra you go! Welcome to OASIS.
+We're making progress now. However, while we cannot avoid the sheer number of cases we must handle, we can introduce one final helper, `MatchCast` to declaratively list cases rather than having a long chain of if-statements.
+```cpp
+static constexpr auto match_cast = MatchCast<Expression>()
+                                           .Case(
+                                               [](const Exponent<Expression, Real>& zeroCase) -> bool {
+                                                   const Real& power = zeroCase.GetLeastSigOp();
+                                                   return power.GetValue() == 0.0;
+                                               },
+                                               [](const Exponent<Expression, Real>&, const void*) -> std::expected<gsl::not_null<std::unique_ptr<Expression>>, std::string_view> {
+                                                   return gsl::make_not_null(std::make_unique<Real>(1.0));
+                                               })
+                                           .Case(
+                                               [](const Exponent<Real, Expression>& zeroCase) -> bool {
+                                                   const Real& base = zeroCase.GetMostSigOp();
+                                                   return base.GetValue() == 0.0;
+                                               },
+                                               [](const Exponent<Real, Expression>&, const void*) -> std::expected<gsl::not_null<std::unique_ptr<Expression>>, std::string_view> {
+                                                   return gsl::make_not_null(std::make_unique<Real>(0.0));
+                                               });
+
+auto matchResult = match_cast.Execute(simplifiedExponent, nullptr).value();
+```
+Here, each call to `Case` takes a lambda which performs the check for the case - and a transformer lambda, which given the check passed, produces the resulting simplification. Under the hood, `MatchCast` orchestrates calling `RecursiveCast` and moving on to the next case for you. Multiple `Case`s are simply chained. Now the only thing left to do is to add more cases than just first order polynomial terms - perhaps support for subtraction, division, maybe even somehow derivatives, and down the rabbit hole of computer algebra you go! Welcome to OASIS.
